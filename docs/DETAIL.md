@@ -65,8 +65,9 @@ content, so typing `github` finds the `github-bulk-cloner` and
 While a query is active the list shows only the matching Workspaces and their
 sessions; everything else is hidden, and the field reports how many Workspaces
 match. Workspaces with no sessions still count as matches, because the filter
-reads the registry rather than the session list. **Esc** or **×** clears it, and
-picking a session from the filtered list clears it too.
+reads the registry rather than the session list. **Esc** or **×** clears it. The
+filter stays put while you open sessions, so several matches can be compared
+without typing the query again.
 
 ![Typing dsh in the Workspace search field: only the sessions of matching Workspaces remain, and the status line reads 6 Workspaces](images/sidebar-workspace-search.png)
 

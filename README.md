@@ -21,7 +21,7 @@ Install straight from GitHub. Pin a tag or a full commit so the install is
 reproducible:
 
 ```sh
-dsh plugin --profile web add github:tonbiattack/dsh-workspace-project-labels#v1.3.0
+dsh plugin --profile web add github:tonbiattack/dsh-workspace-project-labels#v1.3.1
 ```
 
 The plugin is also a community bundle in the
@@ -101,9 +101,9 @@ content entirely, so typing `github` finds the `github-bulk-cloner` and
 While a query is active the list shows only the matching Workspaces and their
 sessions; everything else is hidden, and the field reports how many Workspaces
 match. Workspaces with no sessions still count as matches: the filter works on
-the registry, not on the session list. **Esc** or **×** clears it, and picking a
-session from the filtered list clears it too, so the selection opens with the
-full list restored.
+the registry, not on the session list. **Esc** or **×** clears it. The filter
+stays put while you open sessions, so several matches can be compared without
+typing the query again.
 
 ![Typing dsh in the Workspace search field: only the sessions of matching Workspaces remain, and the status line reads 6 Workspaces](docs/images/sidebar-workspace-search.png)
 

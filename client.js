@@ -376,37 +376,6 @@ window.__ModuleLoader__.load({
         }
       }, [items, query])
 
-      // Picking a session from a filtered list ends the search: the user has
-      // found the project they wanted, so the list comes back in full instead
-      // of staying trimmed behind the selection. Workspace headers are left
-      // alone, since clicking one only expands or collapses its group, and so
-      // are the row's own buttons, where opening a menu is not a selection.
-      React.useEffect(() => {
-        const onRowClick = (event) => {
-          if (workspaceFilter.get().trim() === '') return
-          const target = event.target
-          if (!(target instanceof Element)) return
-          if (target.closest('[data-row-key^="session:"]') === null) return
-          if (target.closest('button, [role="menu"], [role="menuitem"]') !== null) return
-          workspaceFilter.set('')
-        }
-        // Rows are focusable tree items, so Enter selects one without a click.
-        const onRowKey = (event) => {
-          if (event.key !== 'Enter') return
-          if (workspaceFilter.get().trim() === '') return
-          const target = event.target
-          if (!(target instanceof Element)) return
-          if (target.closest('[data-row-key^="session:"]') === null) return
-          workspaceFilter.set('')
-        }
-        document.addEventListener('click', onRowClick)
-        document.addEventListener('keydown', onRowKey)
-        return () => {
-          document.removeEventListener('click', onRowClick)
-          document.removeEventListener('keydown', onRowKey)
-        }
-      }, [])
-
       if (mount === null) return null
       const { createPortal } = require('react-dom')
       const trimmed = query.trim().toLowerCase()
