@@ -62,20 +62,21 @@ registered title case-insensitively and ignores session titles and conversation
 content, so typing `github` finds the `github-bulk-cloner` and
 `github-repo-sorter` Workspaces rather than every session that mentions GitHub.
 
-While a query is active the field reports how many Workspaces match, and the
-Workspaces that do not match are dimmed along with their sessions. Workspaces
-with no sessions still count as matches, because the filter reads the registry
-rather than the session list. **Esc** or **×** clears it.
+While a query is active the list shows only the matching Workspaces and their
+sessions; everything else is hidden, and the field reports how many Workspaces
+match. Workspaces with no sessions still count as matches, because the filter
+reads the registry rather than the session list. **Esc** or **×** clears it, and
+picking a session from the filtered list clears it too.
 
-![Typing dsh in the Workspace search field: two matching sessions stay bright and the status line reads 4 Workspaces, while every other row and chip is dimmed](images/sidebar-workspace-search.png)
+![Typing dsh in the Workspace search field: only the sessions of matching Workspaces remain, and the status line reads 6 Workspaces](images/sidebar-workspace-search.png)
 
-Typing `dsh`: the two sessions that belong to matching Workspaces stay bright,
-the field reports `4件のワークスペース`, and the rest of the list is dimmed.
+Typing `dsh`: only the sessions inside matching Workspaces remain, and the field
+reports `6件のワークスペース`.
 
-The list keeps its layout while filtering. The host owns the row list and
-exposes no filter hook, so non-matching rows are dimmed rather than removed;
-selection, scrolling, and paging keep working, and clearing the query restores
-the list instantly. Membership comes from the Workspace registry's own
+The host owns the row list and exposes no filter hook, so non-matching rows are
+hidden with CSS rather than removed; the pass re-runs whenever the host renders
+rows, so paging and group expansion stay correct, and clearing the query
+restores the list instantly. Membership comes from the Workspace registry's own
 `sessionIds`, so nothing is re-fetched and no history is loaded.
 
 ## Remote access
@@ -91,9 +92,10 @@ a reverse proxy, or a VPN such as Tailscale. Nothing is bound to `localhost`.
 - The label is the Workspace title. Renaming a Workspace updates every chip that
   points at it.
 - The chip is display-only; it does not switch Workspace or open a menu.
-- The search field dims rows; it does not remove them. A true filtered list
-  needs a filter hook from the host, which DSH does not expose.
-- Sessions that belong to no Workspace are dimmed whenever a query is active,
+- The search field hides rows with CSS; it does not remove them from the host's
+  list. A true filtered list needs a filter hook from the host, which DSH does
+  not expose.
+- Sessions that belong to no Workspace are hidden whenever a query is active,
   because they have no Workspace name to match.
 - The field is inserted into the sidebar's browsing region, which the host marks
   with `data-sidebar-list-area`. A DSH release that renames that attribute would

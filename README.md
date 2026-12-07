@@ -21,7 +21,7 @@ Install straight from GitHub. Pin a tag or a full commit so the install is
 reproducible:
 
 ```sh
-dsh plugin --profile web add github:tonbiattack/dsh-workspace-project-labels#v1.2.2
+dsh plugin --profile web add github:tonbiattack/dsh-workspace-project-labels#v1.3.0
 ```
 
 The plugin is also a community bundle in the
@@ -98,19 +98,21 @@ registered title case-insensitively and ignores session titles and conversation
 content entirely, so typing `github` finds the `github-bulk-cloner` and
 `github-repo-sorter` Workspaces rather than every session that mentions GitHub.
 
-While a query is active the field reports how many Workspaces match, and the
-Workspaces that do not match are dimmed along with their sessions. Workspaces
-with no sessions still count as matches: the filter works on the registry, not
-on the session list. **Esc** or **×** clears it.
+While a query is active the list shows only the matching Workspaces and their
+sessions; everything else is hidden, and the field reports how many Workspaces
+match. Workspaces with no sessions still count as matches: the filter works on
+the registry, not on the session list. **Esc** or **×** clears it, and picking a
+session from the filtered list clears it too, so the selection opens with the
+full list restored.
 
-![Typing dsh in the Workspace search field: two matching sessions stay bright and the status line reads 4 Workspaces, while every other row and chip is dimmed](docs/images/sidebar-workspace-search.png)
+![Typing dsh in the Workspace search field: only the sessions of matching Workspaces remain, and the status line reads 6 Workspaces](docs/images/sidebar-workspace-search.png)
 
-Typing `dsh`: the two sessions that belong to matching Workspaces stay bright,
-the field reports `4件のワークスペース`, and the rest of the list is dimmed.
+Typing `dsh`: only the sessions inside matching Workspaces remain, and the field
+reports `6件のワークスペース`.
 
-The list keeps its layout while filtering. The host owns the row list and
-exposes no filter hook, so non-matching rows are dimmed rather than removed;
-that way selection, scrolling, and paging keep working and clearing the query
+The host owns the row list and exposes no filter hook, so non-matching rows are
+hidden with CSS rather than removed; the pass re-runs whenever the host renders
+rows, so paging and group expansion stay correct, and clearing the query
 restores the list instantly. Matching is read from the Workspace registry's own
 membership, so nothing is re-fetched and no history is loaded.
 
@@ -129,9 +131,10 @@ a reverse proxy, or a VPN such as Tailscale. Nothing is bound to `localhost`.
 - The chip is display-only; it does not switch Workspace or open a menu.
 - The chip renders in every grouping mode. In the grouped views the Workspace
   heading already names the project, so the chip is redundant there.
-- The search field dims rows; it does not remove them. A true filtered list
-  needs a filter hook from the host, which DSH does not expose.
-- Sessions that belong to no Workspace are dimmed whenever a query is active,
+- The search field hides rows with CSS; it does not remove them from the host's
+  list. A true filtered list needs a filter hook from the host, which DSH does
+  not expose.
+- Sessions that belong to no Workspace are hidden whenever a query is active,
   because they have no Workspace name to match.
 - The field is inserted into the sidebar's browsing region, which the host marks
   with `data-sidebar-list-area`. A DSH release that renames that attribute would
