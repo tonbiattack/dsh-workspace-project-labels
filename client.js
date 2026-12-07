@@ -104,14 +104,11 @@ window.__ModuleLoader__.load({
   line-height: 14px;
 }
 
-/* A filtered-out row keeps its place and height so the list does not reflow;
-   only its contents fade. */
+/* A filtered-out row leaves the flow entirely, so the list shows only the
+   matching Workspaces and their sessions. The host re-renders rows as groups
+   expand and pages load, which is why the pass re-runs on every mutation. */
 .wpl-hidden {
-  opacity: 0.28;
-  transition: opacity 120ms ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wpl-hidden { transition: none; }
+  display: none;
 }
 `
 
@@ -225,7 +222,7 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Shared Workspace-filter state. The field writes it; the dimming pass
+     * Shared Workspace-filter state. The field writes it; the hiding pass
      * reads it. Kept outside React so the DOM pass can read it directly.
      */
     const workspaceFilter = {
@@ -272,8 +269,9 @@ window.__ModuleLoader__.load({
      * Apply the Workspace filter to the rendered sidebar.
      *
      * The host owns the row list and exposes no filter hook, so matching rows
-     * cannot be removed. Non-matching Workspace headers and their sessions are
-     * dimmed instead: the list keeps its layout, and clearing restores it.
+     * cannot be added or removed by it. Non-matching Workspace headers and
+     * their sessions are hidden with CSS instead: the list then shows only
+     * matches, and clearing brings the full list back.
      * Workspace membership comes from the registry (`workspace.sessionIds`),
      * not from re-deriving a Workspace per session.
      *
@@ -363,7 +361,7 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      // Re-run the dimming pass whenever the filter, the Workspace list, or the
+      // Re-run the hiding pass whenever the filter, the Workspace list, or the
       // rendered rows change. Rows appear and disappear as the host pages and
       // expands groups, so observe the list rather than guessing when.
       React.useEffect(() => {
@@ -377,6 +375,37 @@ window.__ModuleLoader__.load({
           for (const row of document.querySelectorAll('.wpl-hidden')) row.classList.remove('wpl-hidden')
         }
       }, [items, query])
+
+      // Picking a session from a filtered list ends the search: the user has
+      // found the project they wanted, so the list comes back in full instead
+      // of staying trimmed behind the selection. Workspace headers are left
+      // alone, since clicking one only expands or collapses its group, and so
+      // are the row's own buttons, where opening a menu is not a selection.
+      React.useEffect(() => {
+        const onRowClick = (event) => {
+          if (workspaceFilter.get().trim() === '') return
+          const target = event.target
+          if (!(target instanceof Element)) return
+          if (target.closest('[data-row-key^="session:"]') === null) return
+          if (target.closest('button, [role="menu"], [role="menuitem"]') !== null) return
+          workspaceFilter.set('')
+        }
+        // Rows are focusable tree items, so Enter selects one without a click.
+        const onRowKey = (event) => {
+          if (event.key !== 'Enter') return
+          if (workspaceFilter.get().trim() === '') return
+          const target = event.target
+          if (!(target instanceof Element)) return
+          if (target.closest('[data-row-key^="session:"]') === null) return
+          workspaceFilter.set('')
+        }
+        document.addEventListener('click', onRowClick)
+        document.addEventListener('keydown', onRowKey)
+        return () => {
+          document.removeEventListener('click', onRowClick)
+          document.removeEventListener('keydown', onRowKey)
+        }
+      }, [])
 
       if (mount === null) return null
       const { createPortal } = require('react-dom')
