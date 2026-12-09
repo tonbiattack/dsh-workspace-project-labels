@@ -304,6 +304,35 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Move the active session by `step` rows among the rows the filter leaves
+     * on screen. Clicking the row is how the host selects a session, and the
+     * field keeps focus, so the query can still be edited between steps.
+     * @param step - +1 for the next row, -1 for the previous one.
+     */
+    function moveSelection(step) {
+      const rows = []
+      for (const row of document.querySelectorAll('[data-row-key^="session:"]')) {
+        if (row.getClientRects().length > 0) rows.push(row)
+      }
+      if (rows.length === 0) return
+      const current = rows.findIndex(row => row.getAttribute('aria-selected') === 'true')
+      const from = current < 0 ? (step > 0 ? -1 : 0) : current
+      const next = Math.min(rows.length - 1, Math.max(0, from + step))
+      const row = rows[next]
+      row.scrollIntoView({ block: 'nearest' })
+      row.click()
+      // Opening a session moves focus into its composer. The field owns the
+      // arrows during a search, so take focus back, once now and once on the
+      // next frame in case the host moves it after its own render.
+      const refocus = () => {
+        const input = document.querySelector('.wpl-input')
+        if (input !== null && document.activeElement !== input) input.focus({ preventScroll: true })
+      }
+      refocus()
+      requestAnimationFrame(refocus)
+    }
+
+    /**
      * The sidebar's Workspace search field.
      *
      * It is mounted once from the sidebar foot and portals its markup into a
@@ -385,7 +414,8 @@ window.__ModuleLoader__.load({
 
     /**
      * The field itself: a text input, a match count while filtering, and a
-     * clear button. Escape clears it.
+     * clear button. Escape clears it; while filtering, Arrow Up and Arrow Down
+     * walk the matching sessions.
      * @param props - `matches` is the number of matching Workspaces, or -1 when
      *   no filter is active.
      */
@@ -408,10 +438,19 @@ window.__ModuleLoader__.load({
               workspaceFilter.set(event.target.value)
             },
             onKeyDown: (event) => {
-              if (event.key !== 'Escape') return
+              if (event.key === 'Escape') {
+                event.stopPropagation()
+                setDraft('')
+                workspaceFilter.set('')
+                return
+              }
+              if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+              if (workspaceFilter.get().trim() === '') return
+              // A one-line field has nowhere to move the caret vertically, so
+              // the arrows are free to walk the list the filter left on screen.
+              event.preventDefault()
               event.stopPropagation()
-              setDraft('')
-              workspaceFilter.set('')
+              moveSelection(event.key === 'ArrowDown' ? 1 : -1)
             },
           }),
           active && h('button', {
