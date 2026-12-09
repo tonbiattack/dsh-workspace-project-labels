@@ -67,7 +67,8 @@ sessions; everything else is hidden, and the field reports how many Workspaces
 match. Workspaces with no sessions still count as matches, because the filter
 reads the registry rather than the session list. **Esc** or **×** clears it. The
 filter stays put while you open sessions, so several matches can be compared
-without typing the query again.
+without typing the query again, and **↑**/**↓** move the selection through the
+matching sessions while the field has focus.
 
 ![Typing dsh in the Workspace search field: only the sessions of matching Workspaces remain, and the status line reads 6 Workspaces](images/sidebar-workspace-search.png)
 
